@@ -46,13 +46,13 @@
                 <a class="list-group-item list-group-item-action" th:href="@{/user}">User</a>
             </div>
         </aside>
-        <!-- MAIN CONTENT -->
+        <!--                                MAIN CONTENT -->
         <main class="col-10 p-0 content-wrap">
             <div class="p-4">
 
                 <h1 class="mb-4">Admin panel</h1>
 
-                <!-- Tabs -->
+                <!--                                Tabs -->
                 <ul class="nav nav-tabs" role="tablist">
                     <li class="nav-item" role="presentation">
                         <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#usersTable" type="button"
@@ -69,7 +69,7 @@
                 </ul>
                 <div class="tab-content bg-white border border-top-0">
 
-                    <!-- USERS TABLE TAB -->
+                    <!--                          USERS TABLE TAB -->
                     <div class="tab-pane fade show active" id="usersTable" role="tabpanel">
                         <div class="bg-light px-3 py-2 fw-semibold border-bottom">
                             All users
@@ -90,13 +90,12 @@
                                     </tr>
                                     </thead>
                                     <tbody id="usersTbody"></tbody>
-                                    <!-- Роли строкой -->
                                 </table>
                             </div>
                         </div>
                     </div>
 
-                    <!-- NEW USER TAB -->
+                    <!--                           NEW USER TAB -->
                     <div class="tab-pane fade" id="newUser" role="tabpanel">
                         <div class="bg-light px-3 py-2 fw-semibold border-bottom">
                             Add new user
@@ -238,7 +237,7 @@
         </div>
     </div>
 </div>
-<!--DELETE MODAL-->
+<!--                             DELETE MODAL-->
 <div class="modal fade"
      id="deleteModal"
      tabindex="-1"
@@ -312,7 +311,7 @@
     </div>
 </div>
 <script>
-    // --- CSRF for Spring Security ---
+    //                          CSRF for Spring Security
     const csrfToken = document.querySelector('meta[name="_csrf"]').content;
     const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
 
@@ -323,24 +322,24 @@
         return fetch(url, {...options, headers});
     }
 
-    // --- Bootstrap modals ---
+    //                        Bootstrap modals
     const editModal = new bootstrap.Modal(document.getElementById('editModal'));
     const deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
 
-    // --- DOM ---
+    //                              DOM
     const usersTbody = document.getElementById('usersTbody'); // сделай <tbody id="usersTbody"></tbody>
 
-    // cache roles
+    //                                      cache roles
     let allRoles = [];
 
-    // --- load topbar from DB ---
+    //                             load topbar from DB
     async function loadMe() {
         const me = await api('/api/me', {method: 'GET'}).then(r => r.json());
         document.getElementById('topEmail').textContent = me.email;
         document.getElementById('topRoles').textContent = me.roles.join(' ');
     }
 
-    // --- roles ---
+    //  roles
     async function loadRoles() {
         allRoles = await api('/api/roles', {method: 'GET'}).then(r => r.json());
     }
@@ -356,7 +355,7 @@
         });
     }
 
-    // --- users table ---
+    //  users table
     async function loadUsers() {
         const users = await api('/api/users', {method: 'GET'}).then(r => r.json());
         renderUsers(users);
@@ -384,7 +383,7 @@
         });
     }
 
-    // --- open edit modal ---
+    //  open edit modal
     async function openEdit(id) {
         const u = await api('/api/users/' + id, {method: 'GET'}).then(r => r.json());
 
@@ -396,13 +395,12 @@
         document.getElementById('edit-email').value = u.email ?? '';
         document.getElementById('edit-password').value = '';
 
-        // нужно: roles в API вернуть не только names, но и roleIds (или отдельный field)
         fillRolesSelect(document.getElementById('edit-roles'), u.roleIds || []);
 
         editModal.show();
     }
 
-    // --- open delete modal ---
+    //  open delete modal
     async function openDelete(id) {
         const u = await api('/api/users/' + id, {method: 'GET'}).then(r => r.json());
 
@@ -417,7 +415,7 @@
         deleteModal.show();
     }
 
-    // --- click handlers for edit/delete buttons in table ---
+    //  хэндлеры для эдит/делит
     document.addEventListener('click', (e) => {
         const editBtn = e.target.closest('.js-edit-btn');
         if (editBtn) openEdit(editBtn.dataset.id);
@@ -426,7 +424,7 @@
         if (deleteBtn) openDelete(deleteBtn.dataset.id);
     });
 
-    // --- submit edit ---
+    //  эдит
     document.getElementById('editForm').addEventListener('submit', async (e) => {
         e.preventDefault();
 
@@ -448,7 +446,7 @@
         await loadUsers();
     });
 
-    // --- submit delete ---
+    // делит
     document.getElementById('deleteForm').addEventListener('submit', async (e) => {
         e.preventDefault();
         const id = Number(document.getElementById('delete-id').value);
@@ -472,7 +470,7 @@
             roleIds
         };
 
-        // мини-валидация, чтобы не улетать в 500
+        // валидация
         if (!payload.email || !payload.password || roleIds.length === 0) {
             alert('Email, password и хотя бы одна роль — обязательны');
             return;
@@ -491,15 +489,15 @@
         e.target.reset();
         fillRolesSelect(document.getElementById('new-roles'), []);
 
-        // обновляем таблицу
+        // обновляем
         await loadUsers();
 
-        // переключаемся на таб Users table (опционально)
+        // переключаемся на таб Users table
         const usersTabBtn = document.querySelector('button[data-bs-target="#usersTable"]');
         new bootstrap.Tab(usersTabBtn).show();
     });
 
-    // --- init ---
+    // init
     (async function init() {
         await loadRoles();
         await loadMe();
