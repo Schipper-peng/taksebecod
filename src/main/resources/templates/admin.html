@@ -26,9 +26,9 @@
 <nav class="navbar navbar-dark bg-dark navbar-expand-lg" style="height: 56px;">
     <div class="container-fluid">
     <span class="navbar-text text-white">
-      <strong sec:authentification="name">admin@mail.ru</strong>
+      <strong id="topEmail">loading admin@mail.ru</strong>
       <span> with roles: </span>
-      <span th:text="${authRoles}">ADMIN USER</span>
+      <span id="topRoles">loading ADMIN USER</span>
     </span>
 
         <form class="d-flex ms-auto" th:action="@{/logout}" method="post">
@@ -89,34 +89,8 @@
                                         <th class="text-center">Delete</th>
                                     </tr>
                                     </thead>
-                                    <tbody>
-                                    <tr th:each="u : ${allUsers}">
-                                        <td th:text="${u.id}"></td>
-                                        <td th:text="${u.name}"></td>
-                                        <td th:text="${u.surname}"></td>
-                                        <td th:text="${u.age}"></td>
-                                        <td th:text="${u.email}"></td>
-
-                                        <!-- Роли строкой -->
-                                        <td>
-                                        <span th:each="r, st : ${u.roles}">
-                                            <span th:text="${#strings.replace(r.authority, 'ROLE_', '')}">ADMIN</span>
-                                            <span th:if="${!st.last}"> </span>
-                                        </span>
-                                        </td>
-
-                                        <td class="text-center">
-                                            <a class="btn btn-sm btn-info text-white"
-                                               th:href="@{/admin/edit/{id}(id=${u.id})}">Edit</a>
-                                        </td>
-
-                                        <td class="text-center">
-                                            <a class="btn btn-danger btn-sm"
-                                               th:href="@{/admin/delete/{id}(id=${u.id})}">Delete</a>
-                                            </form>
-                                        </td>
-                                    </tr>
-                                    </tbody>
+                                    <tbody id="usersTbody"></tbody>
+                                    <!-- Роли строкой -->
                                 </table>
                             </div>
                         </div>
@@ -128,63 +102,55 @@
                             Add new user
                         </div>
                         <div class="p-3">
-                            <form th:action="@{/admin/add}" th:object="${newUser}" method="post">
-
+                            <form id="newUserForm">
                                 <div class="mb-3 text-center">
-                                    <label class="form-label fw-semibold text-center d-block">First name</label>
-                                    <input type="text"
-                                           th:field="*{name}"
+                                    <label class="form-label fw-semibold d-block">First name</label>
+                                    <input id="new-name"
+                                           type="text"
                                            class="form-control mx-auto w-25"
                                            placeholder="First name">
                                 </div>
 
                                 <div class="mb-3 text-center">
-                                    <label class="form-label fw-semibold text-center d-block">Last name</label>
-                                    <input type="text"
-                                           th:field="*{surname}"
+                                    <label class="form-label fw-semibold d-block">Last name</label>
+                                    <input id="new-surname"
+                                           type="text"
                                            class="form-control mx-auto w-25"
                                            placeholder="Last name">
                                 </div>
 
                                 <div class="mb-3 text-center">
-                                    <label class="form-label fw-semibold text-center d-block">Age</label>
-                                    <input type="number"
-                                           th:field="*{age}"
+                                    <label class="form-label fw-semibold d-block">Age</label>
+                                    <input id="new-age"
+                                           type="number"
                                            class="form-control mx-auto w-25"
                                            placeholder="Age">
                                 </div>
 
                                 <div class="mb-3 text-center">
-                                    <label class="form-label fw-semibold text-center d-block">Email</label>
-                                    <input type="email"
-                                           th:field="*{email}"
+                                    <label class="form-label fw-semibold d-block">Email</label>
+                                    <input id="new-email"
+                                           type="email"
                                            class="form-control mx-auto w-25"
                                            placeholder="Email">
                                 </div>
 
-                                <div class="mb-3 text center">
-                                    <label class="form-label fw-semibold text-center d-block">Password</label>
-                                    <input type="password"
-                                           name="password"
+                                <div class="mb-3 text-center">
+                                    <label class="form-label fw-semibold d-block">Password</label>
+                                    <input id="new-password"
+                                           type="password"
                                            class="form-control mx-auto w-25"
                                            placeholder="Password">
                                 </div>
 
                                 <div class="mb-4 text-center">
-                                    <label class="form-label fw-semibold text-center d-block">Role</label>
-
-                                    <select class="form-select mx-auto w-25"
+                                    <label class="form-label fw-semibold d-block">Role</label>
+                                    <select id="new-roles"
+                                            class="form-select mx-auto w-25"
                                             multiple
-                                            size="2"
-                                            name="roleIds">
-                                        <option th:each="r : ${allRoles}"
-                                                th:value="${r.id}"
-                                                th:text="${#strings.replace(r.role, 'ROLE_', '')}">
-                                            ADMIN
-                                        </option>
+                                            size="2">
                                     </select>
                                 </div>
-
                                 <div class="text-center">
                                     <button class="btn btn-success px-5" type="submit">Add new user</button>
                                 </div>
@@ -197,169 +163,351 @@
     </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-<div th:if="${editUser != null}">
-    <div class="modal fade show d-block"
-         tabindex="-1"
-         aria-modal="true"
-         role="dialog"
-         style="background-color: rgba(0,0,0,.5);">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
 
-                <form th:action="@{/admin/edit}" method="post">
+<!--                                          EDIT MODAL-->
+<div class="modal fade"
+     id="editModal"
+     tabindex="-1"
+     aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
 
-                    <div class="modal-header">
-                        <h5 class="modal-title">Edit user</h5>
-                        <a th:href="@{/admin}" class="btn-close"></a>
+            <form id="editForm">
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit user</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+
+                    <input type="hidden" id="edit-id">
+
+                    <div class="mb-3 text-center">
+                        <label class="form-label fw-semibold d-block">ID</label>
+                        <input type="number"
+                               class="form-control mx-auto w-50"
+                               id="edit-id-view"
+                               disabled>
                     </div>
-                    <div class="modal-body">
 
-                        <input type="hidden" name="id" th:value="${editUser.id}"/>
-
-                        <div class="mb-3 text-center">
-                            <label class="form-label fw-semibold d-block">ID</label>
-                            <input type="number"
-                                   class="form-control mx-auto w-50"
-                                   name="id"
-                                   th:value="${editUser.id}">
-                        </div>
-
-                        <div class="mb-3 text-center">
-                            <label class="form-label fw-semibold d-block">First name</label>
-                            <input class="form-control mx-auto w-50"
-                                   name="name"
-                                   th:value="${editUser.name}">
-                        </div>
-
-                        <div class="mb-3 text-center">
-                            <label class="form-label fw-semibold d-block">Last name</label>
-                            <input class="form-control mx-auto w-50"
-                                   name="surname"
-                                   th:value="${editUser.surname}">
-                        </div>
-
-                        <div class="mb-3 text-center">
-                            <label class="form-label fw-semibold d-block">Age</label>
-                            <input type="number"
-                                   class="form-control mx-auto w-50"
-                                   name="age"
-                                   th:value="${editUser.age}">
-                        </div>
-
-                        <div class="mb-3 text-center">
-                            <label class="form-label fw-semibold d-block">Email</label>
-                            <input type="email"
-                                   class="form-control mx-auto w-50"
-                                   name="email"
-                                   th:value="${editUser.email}">
-                        </div>
-
-                        <div class="mb-3 text-center">
-                            <label class="form-label fw-semibold d-block">Password</label>
-                            <input type="password"
-                                   class="form-control mx-auto w-50"
-                                   name="password">
-                        </div>
-                        <div class="mb-3 text-center">
-                            <label class="form-label fw-semibold d-block">Role</label>
-                            <select class="form-select mx-auto w-50"
-                                    multiple
-                                    size="2"
-                                    name="roleIds">
-                                <option th:each="r : ${allRoles}"
-                                        th:value="${r.id}"
-                                        th:text="${#strings.replace(r.role, 'ROLE_', '')}"
-                                        th:selected="${#lists.contains(editUser.roles.![id], r.id)}">
-                                </option>
-                            </select>
-                        </div>
+                    <div class="mb-3 text-center">
+                        <label class="form-label fw-semibold d-block">First name</label>
+                        <input class="form-control mx-auto w-50"
+                               id="edit-name">
                     </div>
-                    <div class="modal-footer">
-                        <a class="btn btn-secondary" th:href="@{/admin}">Close</a>
-                        <button type="submit" class="btn btn-primary">Edit</button>
+
+                    <div class="mb-3 text-center">
+                        <label class="form-label fw-semibold d-block">Last name</label>
+                        <input class="form-control mx-auto w-50"
+                               id="edit-surname">
                     </div>
-                </form>
-            </div>
+
+                    <div class="mb-3 text-center">
+                        <label class="form-label fw-semibold d-block">Age</label>
+                        <input type="number"
+                               class="form-control mx-auto w-50"
+                               id="edit-age">
+                    </div>
+
+                    <div class="mb-3 text-center">
+                        <label class="form-label fw-semibold d-block">Email</label>
+                        <input type="email"
+                               class="form-control mx-auto w-50"
+                               id="edit-email">
+                    </div>
+
+                    <div class="mb-3 text-center">
+                        <label class="form-label fw-semibold d-block">Password</label>
+                        <input type="password"
+                               class="form-control mx-auto w-50"
+                               id="edit-password"
+                               placeholder="leave blank to keep">
+                    </div>
+                    <div class="mb-3 text-center">
+                        <label class="form-label fw-semibold d-block">Role</label>
+                        <select class="form-select mx-auto w-50"
+                                multiple
+                                size="2"
+                                id="edit-roles"></select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-primary">Edit</button>
+                </div>
+            </form>
         </div>
     </div>
 </div>
-<div th:if="${deleteUser != null}">
-    <div class="modal fade show d-block"
-         tabindex="-1"
-         aria-modal="true"
-         role="dialog"
-         style="background-color: rgba(0,0,0,.5);">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
+<!--DELETE MODAL-->
+<div class="modal fade"
+     id="deleteModal"
+     tabindex="-1"
+     aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
 
-                <form th:action="@{/admin/delete}" method="post">
-                    <input type="hidden" name="id" th:value="${deleteUser.id}"/>
+            <form id="deleteForm">
 
-                    <div class="modal-header">
-                        <h5 class="modal-title">Delete user</h5>
-                        <a th:href="@{/admin}" class="btn-close"></a>
+                <div class="modal-header">
+                    <h5 class="modal-title">Delete user</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <input type="hidden" id="delete-id">
+
+                    <div class="mb-3 text-center">
+                        <label class="form-label fw-semibold d-block">ID</label>
+                        <input type="number"
+                               class="form-control mx-auto w-50"
+                               id="delete-id-view"
+                               disabled>
                     </div>
-                    <div class="modal-body">
 
-                        <div class="mb-3 text-center">
-                            <label class="form-label fw-semibold d-block">ID</label>
-                            <input type="number"
-                                   class="form-control mx-auto w-50"
-                                   th:value="${deleteUser.id}" disabled>
-                        </div>
-
-                        <div class="mb-3 text-center">
-                            <label class="form-label fw-semibold d-block">First name</label>
-                            <input class="form-control mx-auto w-50"
-                                   name="name"
-                                   th:value="${deleteUser.name}" disabled>
-                        </div>
-
-                        <div class="mb-3 text-center">
-                            <label class="form-label fw-semibold d-block">Last name</label>
-                            <input class="form-control mx-auto w-50"
-                                   name="surname"
-                                   th:value="${deleteUser.surname}" disabled>
-                        </div>
-
-                        <div class="mb-3 text-center">
-                            <label class="form-label fw-semibold d-block">Age</label>
-                            <input type="number"
-                                   class="form-control mx-auto w-50"
-                                   name="age"
-                                   th:value="${deleteUser.age}" disabled>
-                        </div>
-
-                        <div class="mb-3 text-center">
-                            <label class="form-label fw-semibold d-block">Email</label>
-                            <input type="email"
-                                   class="form-control mx-auto w-50"
-                                   name="email"
-                                   th:value="${deleteUser.email}" disabled>
-                        </div>
-
-                        <div class="mb-3 text-center">
-                            <label class="form-label fw-semibold d-block">Role</label>
-                            <select class="form-select mx-auto w-50"
-                                    multiple
-                                    size="2"
-                                    disabled>
-                                <option th:each="r : ${allRoles}"
-                                        th:value="${r.id}"
-                                        th:text="${#strings.replace(r.role, 'ROLE_', '')}"
-                                        th:selected="${#lists.contains(deleteUser.roles.![id], r.id)}">
-                                </option>
-                            </select>
-                        </div>
+                    <div class="mb-3 text-center">
+                        <label class="form-label fw-semibold d-block">First name</label>
+                        <input class="form-control mx-auto w-50"
+                               id="delete-name"
+                               disabled>
                     </div>
-                    <div class="modal-footer">
-                        <a class="btn btn-secondary" th:href="@{/admin}">Close</a>
-                        <button type="submit" class="btn btn-danger">Delete</button>
+
+                    <div class="mb-3 text-center">
+                        <label class="form-label fw-semibold d-block">Last name</label>
+                        <input class="form-control mx-auto w-50"
+                               id="delete-surname"
+                               disabled>
                     </div>
-                </form>
-            </div>
+
+                    <div class="mb-3 text-center">
+                        <label class="form-label fw-semibold d-block">Age</label>
+                        <input type="number"
+                               class="form-control mx-auto w-50"
+                               id="delete-age"
+                               disabled>
+                    </div>
+
+                    <div class="mb-3 text-center">
+                        <label class="form-label fw-semibold d-block">Email</label>
+                        <input type="email"
+                               class="form-control mx-auto w-50"
+                               id="delete-email"
+                               disabled>
+                    </div>
+
+                    <div class="mb-3 text-center">
+                        <label class="form-label fw-semibold d-block">Role</label>
+                        <select class="form-select mx-auto w-50"
+                                multiple
+                                size="2"
+                                id="delete-roles"
+                                disabled></select>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                </div>
+            </form>
         </div>
     </div>
 </div>
+<script>
+    // --- CSRF for Spring Security ---
+    const csrfToken = document.querySelector('meta[name="_csrf"]').content;
+    const csrfHeader = document.querySelector('meta[name="_csrf_header"]').content;
+
+    function api(url, options = {}) {
+        const headers = options.headers || {};
+        headers['Content-Type'] = 'application/json';
+        headers[csrfHeader] = csrfToken;
+        return fetch(url, {...options, headers});
+    }
+
+    // --- Bootstrap modals ---
+    const editModal = new bootstrap.Modal(document.getElementById('editModal'));
+    const deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+
+    // --- DOM ---
+    const usersTbody = document.getElementById('usersTbody'); // сделай <tbody id="usersTbody"></tbody>
+
+    // cache roles
+    let allRoles = [];
+
+    // --- load topbar from DB ---
+    async function loadMe() {
+        const me = await api('/api/me', {method: 'GET'}).then(r => r.json());
+        document.getElementById('topEmail').textContent = me.email;
+        document.getElementById('topRoles').textContent = me.roles.join(' ');
+    }
+
+    // --- roles ---
+    async function loadRoles() {
+        allRoles = await api('/api/roles', {method: 'GET'}).then(r => r.json());
+    }
+
+    function fillRolesSelect(selectEl, selectedRoleIds = []) {
+        selectEl.innerHTML = '';
+        allRoles.forEach(r => {
+            const opt = document.createElement('option');
+            opt.value = r.id;
+            opt.textContent = r.name; // "ADMIN", "USER"
+            opt.selected = selectedRoleIds.includes(r.id);
+            selectEl.appendChild(opt);
+        });
+    }
+
+    // --- users table ---
+    async function loadUsers() {
+        const users = await api('/api/users', {method: 'GET'}).then(r => r.json());
+        renderUsers(users);
+    }
+
+    function renderUsers(users) {
+        usersTbody.innerHTML = '';
+        users.forEach(u => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${u.id}</td>
+            <td>${u.name}</td>
+            <td>${u.surname}</td>
+            <td>${u.age ?? ''}</td>
+            <td>${u.email}</td>
+            <td>${u.roles.join(' ')}</td>
+            <td class="text-center">
+                <button class="btn btn-sm btn-info text-white js-edit-btn" data-id="${u.id}">Edit</button>
+            </td>
+            <td class="text-center">
+                <button class="btn btn-danger btn-sm js-delete-btn" data-id="${u.id}">Delete</button>
+            </td>
+            `;
+            usersTbody.appendChild(tr);
+        });
+    }
+
+    // --- open edit modal ---
+    async function openEdit(id) {
+        const u = await api('/api/users/' + id, {method: 'GET'}).then(r => r.json());
+
+        document.getElementById('edit-id').value = u.id;
+        document.getElementById('edit-id-view').value = u.id;
+        document.getElementById('edit-name').value = u.name ?? '';
+        document.getElementById('edit-surname').value = u.surname ?? '';
+        document.getElementById('edit-age').value = u.age ?? '';
+        document.getElementById('edit-email').value = u.email ?? '';
+        document.getElementById('edit-password').value = '';
+
+        // нужно: roles в API вернуть не только names, но и roleIds (или отдельный field)
+        fillRolesSelect(document.getElementById('edit-roles'), u.roleIds || []);
+
+        editModal.show();
+    }
+
+    // --- open delete modal ---
+    async function openDelete(id) {
+        const u = await api('/api/users/' + id, {method: 'GET'}).then(r => r.json());
+
+        document.getElementById('delete-id').value = u.id;
+        document.getElementById('delete-id-view').value = u.id;
+        document.getElementById('delete-name').value = u.name ?? '';
+        document.getElementById('delete-surname').value = u.surname ?? '';
+        document.getElementById('delete-age').value = u.age ?? '';
+        document.getElementById('delete-email').value = u.email ?? '';
+
+        fillRolesSelect(document.getElementById('delete-roles'), u.roleIds || []);
+        deleteModal.show();
+    }
+
+    // --- click handlers for edit/delete buttons in table ---
+    document.addEventListener('click', (e) => {
+        const editBtn = e.target.closest('.js-edit-btn');
+        if (editBtn) openEdit(editBtn.dataset.id);
+
+        const deleteBtn = e.target.closest('.js-delete-btn');
+        if (deleteBtn) openDelete(deleteBtn.dataset.id);
+    });
+
+    // --- submit edit ---
+    document.getElementById('editForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const id = Number(document.getElementById('edit-id').value);
+        const roleIds = Array.from(document.getElementById('edit-roles').selectedOptions).map(o => Number(o.value));
+
+        const payload = {
+            id,
+            name: document.getElementById('edit-name').value.trim(),
+            surname: document.getElementById('edit-surname').value.trim(),
+            age: Number(document.getElementById('edit-age').value),
+            email: document.getElementById('edit-email').value.trim(),
+            password: document.getElementById('edit-password').value.trim(),
+            roleIds
+        };
+
+        await api('/api/users/' + id, {method: 'PUT', body: JSON.stringify(payload)});
+        editModal.hide();
+        await loadUsers();
+    });
+
+    // --- submit delete ---
+    document.getElementById('deleteForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = Number(document.getElementById('delete-id').value);
+        await api('/api/users/' + id, {method: 'DELETE'});
+        deleteModal.hide();
+        await loadUsers();
+    });
+
+    document.getElementById('newUserForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const roleIds = Array.from(document.getElementById('new-roles').selectedOptions)
+            .map(o => Number(o.value));
+
+        const payload = {
+            name: document.getElementById('new-name').value.trim(),
+            surname: document.getElementById('new-surname').value.trim(),
+            age: Number(document.getElementById('new-age').value),
+            email: document.getElementById('new-email').value.trim(),
+            password: document.getElementById('new-password').value.trim(),
+            roleIds
+        };
+
+        // мини-валидация, чтобы не улетать в 500
+        if (!payload.email || !payload.password || roleIds.length === 0) {
+            alert('Email, password и хотя бы одна роль — обязательны');
+            return;
+        }
+
+        const resp = await api('/api/users', { method: 'POST', body: JSON.stringify(payload) });
+
+        if (!resp.ok) {
+            const text = await resp.text();
+            console.log('Create user error:', resp.status, text);
+            alert('Ошибка создания пользователя. Смотри console/network.');
+            return;
+        }
+
+        // очистка формы
+        e.target.reset();
+        fillRolesSelect(document.getElementById('new-roles'), []);
+
+        // обновляем таблицу
+        await loadUsers();
+
+        // переключаемся на таб Users table (опционально)
+        const usersTabBtn = document.querySelector('button[data-bs-target="#usersTable"]');
+        new bootstrap.Tab(usersTabBtn).show();
+    });
+
+    // --- init ---
+    (async function init() {
+        await loadRoles();
+        await loadMe();
+        fillRolesSelect(document.getElementById('edit-roles'), []);
+        fillRolesSelect(document.getElementById('delete-roles'), []);
+        fillRolesSelect(document.getElementById('new-roles'), []);
+        await loadUsers();
+    })();
+</script>
 </body>
 </html>

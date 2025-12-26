@@ -7,7 +7,6 @@ import org.springframework.security.core.userdetails.UserDetails;
 
 import javax.persistence.*;
 import java.util.Collection;
-import java.util.List;
 import java.util.Set;
 
 @Entity
@@ -16,7 +15,7 @@ public class User implements UserDetails {
     @Id
     @GeneratedValue(strategy= GenerationType.IDENTITY)
     @Column(name = "id")
-    private Integer id;
+    private Long id;
     @Column(name = "name")
     private String name;
 
@@ -43,7 +42,7 @@ public class User implements UserDetails {
     public User() {
     }
 
-    public User(Integer id, String name, String surname, String email, int age, String password, Set<Role> roles) {
+    public User(Long id, String name, String surname, String email, int age, String password, Set<Role> roles) {
         this.id = id;
         this.name = name;
         this.surname = surname;
@@ -53,11 +52,11 @@ public class User implements UserDetails {
         this.roles = roles;
     }
 
-    public Integer getId() {
+    public Long getId() {
         return id;
     }
 
-    public void setId(Integer id) {
+    public void setId(Long id) {
         this.id = id;
     }
 

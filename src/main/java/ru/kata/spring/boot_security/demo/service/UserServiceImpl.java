@@ -13,6 +13,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import ru.kata.spring.boot_security.demo.dao.RoleDAO;
 import ru.kata.spring.boot_security.demo.dao.UserDAO;
+import ru.kata.spring.boot_security.demo.dto.UserUpsertRequest;
 import ru.kata.spring.boot_security.demo.entity.Role;
 import ru.kata.spring.boot_security.demo.entity.User;
 
@@ -47,12 +48,14 @@ public class UserServiceImpl implements UserService, UserDetailsService {
         userDAO.saveUser(user);
 
     }
+
     @Override
-    public User getUser(int id) {
-        return userDAO.getUser(id);
+    public Optional<User> findById(Long id) {
+        return userDAO.findById(id);
     }
+
     @Override
-    public void deleteUser(int id) {
+    public void deleteUser(Long id) {
         userDAO.deleteUser(id);
     }
 
@@ -62,18 +65,18 @@ public class UserServiceImpl implements UserService, UserDetailsService {
     }
 
     @Override
-    public void updateUser(int id, String name, String surname, Integer age, String email, String password, List<Long> roleIds) {
-        User user = userDAO.getUser(id);
-        user.setName(name);
-        user.setSurname(surname);
-        user.setAge(age);
-        user.setEmail(email);
+    public void updateUser(Long id, String name, String surname, Integer age, String email, String password, List<Long> roleIds) {
+        Optional<User> user = userDAO.findById(id);
+        user.get().setName(name);
+        user.get().setSurname(surname);
+        user.get().setAge(age);
+        user.get().setEmail(email);
         if (password != null && !password.isBlank()) {
-            user.setPassword(passwordEncoder.encode(password));
+            user.get().setPassword(passwordEncoder.encode(password));
         }
         Set<Role> roles = new HashSet<>(roleDAO.findByIds(roleIds));
-        user.setRoles(roles);
-        userDAO.saveUser(user);
+        user.get().setRoles(roles);
+        userDAO.saveUser(user.orElse(null));
     }
 
     @Override
@@ -86,5 +89,37 @@ public class UserServiceImpl implements UserService, UserDetailsService {
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
         return userDAO.findByEmail(email)
                 .orElseThrow(() -> new UsernameNotFoundException("User not found with: " + email));
+    }
+    @Override
+    public User createOrUpdate(UserUpsertRequest req) {
+        User user;
+        if (req.getId() == null) {
+            user = new User();
+        } else  {
+            user = userDAO.findById(req.getId())
+                    .orElseThrow(() -> new RuntimeException("User not found: " + req.getId()));
+        }
+        user.setName(req.getName());
+        user.setSurname(req.getSurname());
+        user.setAge(req.getAge());
+        user.setEmail(req.getEmail());
+        if (req.getRoleIds() == null || req.getRoleIds().isEmpty()) {
+            throw new RuntimeException("Roles are required");
+        }
+        Set<Role> roles = new HashSet<>(roleDAO.findByIds(req.getRoleIds()));
+        user.setRoles(roles);
+
+        String rawPassword = req.getPassword();
+        if (req.getId() == null) {
+            if (rawPassword == null || rawPassword.isBlank()) {
+                throw new RuntimeException("Password is required for creating user");
+            }
+            user.setPassword(passwordEncoder.encode(rawPassword));
+        } else {
+            if (rawPassword != null && !rawPassword.isBlank()) {
+                user.setPassword(passwordEncoder.encode(rawPassword));
+            }
+        }
+        return userDAO.saveUser(user);
     }
 }

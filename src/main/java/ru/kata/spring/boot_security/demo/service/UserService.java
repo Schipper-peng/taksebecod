@@ -4,6 +4,7 @@ package ru.kata.spring.boot_security.demo.service;
 
 
 import org.springframework.stereotype.Service;
+import ru.kata.spring.boot_security.demo.dto.UserUpsertRequest;
 import ru.kata.spring.boot_security.demo.entity.User;
 
 import java.util.List;
@@ -16,13 +17,16 @@ public interface UserService{
 
     public void saveUser(User user);
 
-    public User getUser(int id);
+    Optional<User> findById(Long id);
 
-    public void deleteUser(int id);
+    public void deleteUser(Long id);
 
     User findByName(String name);
 
-    void updateUser(int id, String name, String surname, Integer age, String email, String password, List<Long> roleIds);
+    void updateUser(Long id, String name, String surname, Integer age, String email, String password, List<Long> roleIds);
 
     Optional<User> findByEmail(String email);
+
+
+    User createOrUpdate(UserUpsertRequest req);
 }

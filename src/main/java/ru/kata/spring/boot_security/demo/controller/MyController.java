@@ -6,7 +6,6 @@ package ru.kata.spring.boot_security.demo.controller;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -15,7 +14,6 @@ import ru.kata.spring.boot_security.demo.entity.User;
 import ru.kata.spring.boot_security.demo.service.RoleService;
 import ru.kata.spring.boot_security.demo.service.UserService;
 
-import java.security.Principal;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -73,7 +71,7 @@ public class MyController {
     }
     @PostMapping("/admin/edit")
     public String saveUser(
-            @RequestParam int id,
+            @RequestParam Long id,
             @RequestParam String name,
             @RequestParam String surname,
             @RequestParam Integer age,
@@ -85,9 +83,9 @@ public class MyController {
         return "redirect:/admin";
     }
     @GetMapping("/admin/edit/{id}")
-    public String editUser(@PathVariable int id, Model model) {
+    public String editUser(@PathVariable Long id, Model model) {
         fillAdminModel(model);
-        model.addAttribute("editUser", userService.getUser(id));
+        model.addAttribute("editUser", userService.findById(id));
         return "admin";
     }
     private void fillAdminModel(Model model) {
@@ -96,14 +94,14 @@ public class MyController {
         model.addAttribute("newUser", new User());
     }
     @GetMapping("/admin/delete/{id}")
-    public String showDeleteModal(@PathVariable int id, Model model) {
+    public String showDeleteModal(@PathVariable Long id, Model model) {
         fillAdminModel(model);
-        model.addAttribute("deleteUser", userService.getUser(id));
+        model.addAttribute("deleteUser", userService.findById(id));
         return "admin";
     }
     @PostMapping("/admin/delete")
     public String deleteUser(@RequestParam int id) {
-        userService.deleteUser(id);
+        userService.deleteUser((long) id);
         return "redirect:/admin";
     }
 }

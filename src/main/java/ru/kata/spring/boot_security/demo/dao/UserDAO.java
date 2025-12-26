@@ -15,11 +15,11 @@ import java.util.Optional;
 public interface UserDAO {
     public List<User> getAllUsers();
 
-    public void saveUser(User user);
+    public User saveUser(User user);
 
-    public User getUser(int id);
+    Optional <User> findById(Long id);
 
-    public void deleteUser(int id);
+    public void deleteUser(Long id);
 
     User findByName(String name);
 

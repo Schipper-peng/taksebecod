@@ -22,19 +22,20 @@ public class UserDAOImpl implements UserDAO {
     }
 
     @Override
-    public void saveUser(User user) {
+    public User saveUser(User user) {
         entityManager.merge(user);
 
+        return user;
     }
 
     @Override
-    public User getUser(int id) {
-        return entityManager.find(User.class, id);
+    public Optional <User> findById(Long id) {
+        return Optional.ofNullable(entityManager.find(User.class, id));
 
     }
 
     @Override
-    public void deleteUser(int id) {
+    public void deleteUser(Long id) {
         User user = entityManager.find(User.class, id);
         entityManager.remove(user);
     }
